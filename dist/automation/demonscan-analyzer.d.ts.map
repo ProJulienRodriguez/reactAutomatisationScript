@@ -1,0 +1,1 @@
+{"version":3,"file":"demonscan-analyzer.d.ts","sourceRoot":"","sources":["../../src/automation/demonscan-analyzer.ts"],"names":[],"mappings":"AAGA,qBAAa,iBAAiB;IAC5B,OAAO,CAAC,OAAO,CAAa;IAC5B,OAAO,CAAC,IAAI,CAAa;IAEnB,UAAU;IASV,gBAAgB,CAAC,QAAQ,EAAE,MAAM;IAkGjC,kBAAkB,CAAC,UAAU,EAAE,MAAM;IAqGrC,KAAK;CAKZ"}

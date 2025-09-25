@@ -86,9 +86,9 @@ program
             }
             // Gérer les onglets de pub après chaque réaction
             await automation.handleNewTabs();
-            // Attendre le délai (optimisé pour vitesse maximale)
+            // Attendre le délai (optimisé mais stable)
             if (i < repetitions) {
-                const fastDelay = Math.max(200, delay / 4); // Délai réduit de 75%, minimum 200ms
+                const fastDelay = Math.max(400, delay / 3); // Délai réduit de 66%, minimum 400ms
                 console.log(chalk.blue(`⏳ Attente de ${fastDelay}ms avant le chapitre suivant...`));
                 await new Promise(resolve => setTimeout(resolve, fastDelay));
                 // Passer au chapitre suivant

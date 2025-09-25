@@ -95,8 +95,8 @@ export class ReactionHandler {
               console.log(chalk.blue(`🖱️ Clic JavaScript effectué`));
             }
             
-            // Attendre après le clic pour que la réaction soit enregistrée (optimisé)
-            await new Promise(resolve => setTimeout(resolve, 200));
+            // Attendre après le clic pour que la réaction soit enregistrée (délai minimum)
+            await new Promise(resolve => setTimeout(resolve, 400));
             
             // Vérifier si la réaction a été ajoutée (le nombre a changé)
             try {

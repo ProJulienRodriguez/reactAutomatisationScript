@@ -80,8 +80,8 @@ export class MangaNavigator {
                 }
             }
             if (nextChapterFound) {
-                // Attendre que le nouveau chapitre se charge (optimisé)
-                await new Promise(resolve => setTimeout(resolve, 600));
+                // Attendre que le nouveau chapitre se charge (délai minimum)
+                await new Promise(resolve => setTimeout(resolve, 800));
                 console.log(chalk.green('✅ Navigation vers le chapitre suivant réussie'));
             }
             else {

@@ -87,9 +87,9 @@ program
       console.log(chalk.blue('⏳ Attente du chargement de la page...'));
       await new Promise(resolve => setTimeout(resolve, 1500));
       
-      // Fermer les popups si nécessaire
-      console.log(chalk.blue('🔍 Vérification des popups...'));
-      await automation.closePopups();
+             // Fermer les popups si nécessaire (désactivé temporairement)
+             console.log(chalk.blue('🔍 Vérification des popups...'));
+             // await automation.closePopups();
       
       // Attendre que la page se stabilise (délai réduit)
       await new Promise(resolve => setTimeout(resolve, 1000));
@@ -99,15 +99,18 @@ program
       for (let i = 1; i <= repetitions; i++) {
         console.log(chalk.cyan(`📝 Répétition ${i}/${repetitions}`));
         
-        // Ajouter une réaction
-        console.log(chalk.blue(`🎯 Tentative d'ajout de réaction ${options.reaction}...`));
-        const reactionSuccess = await reactionHandler.addReaction(options.reaction);
-        
-        if (reactionSuccess) {
-          console.log(chalk.green(`✅ Réaction ${options.reaction} ajoutée avec succès`));
-        } else {
-          console.log(chalk.red(`❌ Échec de l'ajout de la réaction ${options.reaction}`));
-        }
+               // Ajouter une réaction
+               console.log(chalk.blue(`🎯 Tentative d'ajout de réaction ${options.reaction}...`));
+               const reactionSuccess = await reactionHandler.addReaction(options.reaction);
+
+               if (reactionSuccess) {
+                 console.log(chalk.green(`✅ Réaction ${options.reaction} ajoutée avec succès`));
+               } else {
+                 console.log(chalk.red(`❌ Échec de l'ajout de la réaction ${options.reaction}`));
+               }
+
+        // Gérer les onglets de pub après chaque réaction
+        await automation.handleNewTabs();
         
         // Attendre le délai (réduit pour plus de vitesse)
         if (i < repetitions) {
@@ -121,6 +124,8 @@ program
           
           if (hasNextChapter) {
             console.log(chalk.green('✅ Navigation vers le chapitre suivant réussie'));
+            // Gérer les onglets de pub après navigation
+            await automation.handleNewTabs();
           } else {
             console.log(chalk.yellow('⚠️  Aucun chapitre suivant trouvé. Arrêt de l\'automatisation.'));
             break;

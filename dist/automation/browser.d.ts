@@ -17,6 +17,7 @@ export declare class DemonscanAutomation {
     isElementVisible(selector: string): Promise<boolean>;
     takeScreenshot(filename: string): Promise<void>;
     closePopups(): Promise<void>;
+    handleNewTabs(): Promise<void>;
     close(): Promise<void>;
     getPage(): Page | null;
 }

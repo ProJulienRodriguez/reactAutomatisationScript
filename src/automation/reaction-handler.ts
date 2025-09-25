@@ -23,26 +23,35 @@ export class ReactionHandler {
         try {
           const isVisible = await this.automation.isElementVisible(selector);
           if (isVisible) {
-            // Vérification que c'est bien un bouton de réaction
-            const isValidReaction = await this.automation.getPage()?.evaluate((sel) => {
-              const el = document.querySelector(sel);
-              if (!el) return false;
-              
-              // Vérifier que c'est dans la section des réactions
-              const isInReactionsSection = el.closest('.chapter-reactions') || el.closest('.comments-section');
-              if (!isInReactionsSection) return false;
-              
-              // Vérifier que c'est bien un élément de réaction
-              const hasReactionClass = el.classList.contains('reaction');
-              const hasDataReaction = el.hasAttribute('data-reaction');
-              
-              // Vérifier que ce n'est pas une publicité
-              const text = el.textContent?.toLowerCase() || '';
-              const isAd = text.includes('alibaba') || text.includes('amazon') || 
-                          text.includes('buy') || text.includes('shop');
-              
-              return (hasReactionClass || hasDataReaction) && !isAd;
-            }, selector);
+                   // Vérification que c'est bien un bouton de réaction
+                   const isValidReaction = await this.automation.getPage()?.evaluate((sel) => {
+                     const el = document.querySelector(sel);
+                     if (!el) return false;
+
+                     // Vérifier que c'est dans la section des réactions
+                     const isInReactionsSection = el.closest('.chapter-reactions') || el.closest('.comments-section');
+                     if (!isInReactionsSection) return false;
+
+                     // Vérifier que c'est bien un élément de réaction
+                     const hasReactionClass = el.classList.contains('reaction');
+                     const hasDataReaction = el.hasAttribute('data-reaction');
+
+                     // Vérification avancée des pubs
+                     const text = el.textContent?.toLowerCase() || '';
+                     const href = el.getAttribute('href')?.toLowerCase() || '';
+                     const className = el.className?.toLowerCase() || '';
+                     const id = el.id?.toLowerCase() || '';
+                     
+                     const isAd = text.includes('alibaba') || text.includes('amazon') ||
+                                 text.includes('buy') || text.includes('shop') ||
+                                 text.includes('advertisement') || text.includes('promo') ||
+                                 href.includes('alibaba') || href.includes('amazon') ||
+                                 href.includes('ads') || href.includes('advertisement') ||
+                                 className.includes('ad') || className.includes('promo') ||
+                                 id.includes('ad') || id.includes('promo');
+
+                     return (hasReactionClass || hasDataReaction) && !isAd;
+                   }, selector);
 
             if (!isValidReaction) {
               console.log(chalk.yellow(`⚠️  Élément non valide pour une réaction, ignoré: ${selector}`));
@@ -69,39 +78,21 @@ export class ReactionHandler {
             
             // Double-clic pour les réactions (comportement du site)
             try {
-              // Premier clic
+              // Clic simple sur la réaction
               await this.automation.clickElement(selector);
-              console.log(chalk.blue(`🖱️  Premier clic effectué`));
-                await new Promise(resolve => setTimeout(resolve, 200));
-              
-              // Deuxième clic
-              await this.automation.clickElement(selector);
-              console.log(chalk.blue(`🖱️  Deuxième clic effectué`));
+              console.log(chalk.blue(`🖱️ Clic sur la réaction effectué`));
               
             } catch (error) {
-              console.log(chalk.yellow(`⚠️  Clic normal échoué, essai avec JavaScript`));
+              console.log(chalk.yellow(`⚠️ Clic normal échoué, essai avec JavaScript`));
               
-              // Méthode 2: Double-clic avec JavaScript
+              // Méthode alternative: Clic avec JavaScript
               await this.automation.getPage()?.evaluate((sel) => {
                 const el = document.querySelector(sel) as HTMLElement;
                 if (el) {
-                  // Premier clic
-                  el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
-                  el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
-                  el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
                   el.click();
-                  
-                  // Attendre un peu
-                  setTimeout(() => {
-                    // Deuxième clic
-                    el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
-                    el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
-                    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-                    el.click();
-                  }, 500);
                 }
               }, selector);
-              console.log(chalk.blue(`🖱️  Double-clic JavaScript effectué`));
+              console.log(chalk.blue(`🖱️ Clic JavaScript effectué`));
             }
             
               // Attendre après le clic pour que la réaction soit enregistrée (délai réduit)
@@ -158,44 +149,24 @@ export class ReactionHandler {
   private getReactionSelectors(reactionType: ReactionType): string[] {
     const baseSelectors = {
       'like': [
-        // Sélecteurs spécifiques pour demonicscans.org - PRIORITÉ HAUTE
-        '.chapter-reactions .reaction[data-reaction="1"]',
-        '.comments-section .reaction[data-reaction="1"]',
-        '.chapter-reactions [data-reaction="1"]',
-        '.comments-section [data-reaction="1"]',
-        '[data-reaction="1"]' // Fallback
+        // Sélecteur prioritaire qui marche - TESTÉ ET FONCTIONNEL
+        '.chapter-reactions .reaction[data-reaction="1"]'
       ],
       'dislike': [
-        // Sélecteurs spécifiques pour demonicscans.org - PRIORITÉ HAUTE
-        '.chapter-reactions .reaction[data-reaction="3"]',
-        '.comments-section .reaction[data-reaction="3"]',
-        '.chapter-reactions [data-reaction="3"]',
-        '.comments-section [data-reaction="3"]',
-        '[data-reaction="3"]' // Fallback
+        // Sélecteur prioritaire qui marche - TESTÉ ET FONCTIONNEL
+        '.chapter-reactions .reaction[data-reaction="3"]'
       ],
       'heart': [
-        // Sélecteurs spécifiques pour demonicscans.org - PRIORITÉ HAUTE
-        '.chapter-reactions .reaction[data-reaction="2"]',
-        '.comments-section .reaction[data-reaction="2"]',
-        '.chapter-reactions [data-reaction="2"]',
-        '.comments-section [data-reaction="2"]',
-        '[data-reaction="2"]' // Fallback
+        // Sélecteur prioritaire qui marche - TESTÉ ET FONCTIONNEL
+        '.chapter-reactions .reaction[data-reaction="2"]'
       ],
       'thumbs-up': [
-        // Sélecteurs spécifiques pour demonicscans.org - PRIORITÉ HAUTE
-        '.chapter-reactions .reaction[data-reaction="1"]',
-        '.comments-section .reaction[data-reaction="1"]',
-        '.chapter-reactions [data-reaction="1"]',
-        '.comments-section [data-reaction="1"]',
-        '[data-reaction="1"]' // Fallback
+        // Sélecteur prioritaire qui marche - TESTÉ ET FONCTIONNEL
+        '.chapter-reactions .reaction[data-reaction="1"]'
       ],
       'thumbs-down': [
-        // Sélecteurs spécifiques pour demonicscans.org - PRIORITÉ HAUTE
-        '.chapter-reactions .reaction[data-reaction="3"]',
-        '.comments-section .reaction[data-reaction="3"]',
-        '.chapter-reactions [data-reaction="3"]',
-        '.comments-section [data-reaction="3"]',
-        '[data-reaction="3"]' // Fallback
+        // Sélecteur prioritaire qui marche - TESTÉ ET FONCTIONNEL
+        '.chapter-reactions .reaction[data-reaction="3"]'
       ]
     };
 

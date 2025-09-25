@@ -78,8 +78,8 @@ export class DemonscanAutomation {
       // Attendre que la page soit complètement chargée
       await new Promise(resolve => setTimeout(resolve, 2000));
       
-      // Fermer les popups éventuels
-      await this.closePopups();
+             // Fermer les popups éventuels (désactivé temporairement)
+             // await this.closePopups();
       
     } catch (error) {
       console.error(chalk.red(`❌ Erreur lors de la navigation vers ${url}:`), error);
@@ -296,6 +296,36 @@ export class DemonscanAutomation {
       
     } catch (error) {
       console.error(chalk.red('❌ Erreur lors de la fermeture des popups:'), error);
+    }
+  }
+
+  async handleNewTabs(): Promise<void> {
+    if (!this.browser) return;
+    
+    try {
+      const pages = await this.browser.pages();
+      
+      // Si on a plus d'une page, fermer les onglets de pub
+      if (pages.length > 1) {
+        console.log(chalk.blue(`🔍 Détection de ${pages.length} onglets, vérification des pubs...`));
+        
+        for (let i = 1; i < pages.length; i++) {
+          const page = pages[i];
+          const url = page.url();
+          
+          // Fermer tous les onglets qui ne sont PAS demonicscans.org
+          if (!url.includes('demonicscans.org')) {
+            await page.close();
+            console.log(chalk.yellow(`🗑️ Onglet de pub fermé: ${url}`));
+          }
+        }
+      }
+      
+      // NE PAS changer l'onglet principal - garder celui sur lequel on travaille
+      console.log(chalk.green(`✅ Onglets de pub nettoyés, onglet principal conservé`));
+      
+    } catch (error) {
+      console.error(chalk.red('❌ Erreur lors de la gestion des onglets:'), error);
     }
   }
 

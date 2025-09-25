@@ -58,8 +58,8 @@ export class DemonscanAutomation {
                 waitUntil: 'networkidle2',
                 timeout: 60000
             });
-            // Attendre que la page soit complètement chargée
-            await new Promise(resolve => setTimeout(resolve, 2000));
+            // Attendre que la page soit complètement chargée (optimisé)
+            await new Promise(resolve => setTimeout(resolve, 1000));
             // Fermer les popups éventuels (désactivé temporairement)
             // await this.closePopups();
         }
@@ -279,15 +279,8 @@ export class DemonscanAutomation {
                 for (let i = 1; i < pages.length; i++) {
                     const page = pages[i];
                     const url = page.url();
-                    // Fermer SEULEMENT les onglets de pub (pas notre manga)
-                    if (url.includes('alibaba') ||
-                        url.includes('amazon') ||
-                        url.includes('ads') ||
-                        url.includes('advertisement') ||
-                        url.includes('promo') ||
-                        url.includes('buy') ||
-                        url.includes('shop') ||
-                        !url.includes('demonicscans.org')) {
+                    // Fermer tous les onglets qui ne sont PAS demonicscans.org
+                    if (!url.includes('demonicscans.org')) {
                         await page.close();
                         console.log(chalk.yellow(`🗑️ Onglet de pub fermé: ${url}`));
                     }

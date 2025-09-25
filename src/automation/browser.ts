@@ -75,8 +75,8 @@ export class DemonscanAutomation {
         timeout: 60000 
       });
       
-      // Attendre que la page soit complètement chargée
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Attendre que la page soit complètement chargée (optimisé)
+      await new Promise(resolve => setTimeout(resolve, 1000));
       
              // Fermer les popups éventuels (désactivé temporairement)
              // await this.closePopups();

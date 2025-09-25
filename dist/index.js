@@ -66,12 +66,12 @@ program
         await automation.navigateTo(options.url);
         // Attendre que la page se charge (délai réduit)
         console.log(chalk.blue('⏳ Attente du chargement de la page...'));
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        await new Promise(resolve => setTimeout(resolve, 800));
         // Fermer les popups si nécessaire (désactivé temporairement)
         console.log(chalk.blue('🔍 Vérification des popups...'));
         // await automation.closePopups();
-        // Attendre que la page se stabilise (délai réduit)
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        // Attendre que la page se stabilise (optimisé)
+        await new Promise(resolve => setTimeout(resolve, 400));
         console.log(chalk.green(`🔄 Début de l'automatisation (${repetitions} répétitions)`));
         for (let i = 1; i <= repetitions; i++) {
             console.log(chalk.cyan(`📝 Répétition ${i}/${repetitions}`));
@@ -86,9 +86,9 @@ program
             }
             // Gérer les onglets de pub après chaque réaction
             await automation.handleNewTabs();
-            // Attendre le délai (réduit pour plus de vitesse)
+            // Attendre le délai (optimisé pour vitesse maximale)
             if (i < repetitions) {
-                const fastDelay = Math.max(500, delay / 2); // Délai réduit de moitié, minimum 500ms
+                const fastDelay = Math.max(200, delay / 4); // Délai réduit de 75%, minimum 200ms
                 console.log(chalk.blue(`⏳ Attente de ${fastDelay}ms avant le chapitre suivant...`));
                 await new Promise(resolve => setTimeout(resolve, fastDelay));
                 // Passer au chapitre suivant
